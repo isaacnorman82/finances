@@ -1,4 +1,4 @@
-black==25.9.0
+black==26.10.1
 isort==6.1.0
 SQLAlchemy==2.0.43
 SQLAlchemy-Utils==0.42.0
