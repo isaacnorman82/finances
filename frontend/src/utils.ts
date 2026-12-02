@@ -131,19 +131,19 @@ export function sumMonthlyBalances(
   timescale: Timescale
 ): string {
   const now = new Date();
+
   const endYearMonth = `${now.getFullYear()}-${String(
     now.getMonth() + 1
   ).padStart(2, "0")}`;
 
-  // Calculate startYearMonth based on the timescale
-  let startYearMonth: string;
-  if (timescale === Timescale.All) {
-    startYearMonth = "0000-00"; // effectively no limit
-  } else {
-    const startDate = new Date(now);
-    startDate.setMonth(now.getMonth() - timescale);
-    startYearMonth = `${startDate.getFullYear()}-${String(
-      startDate.getMonth() + 1
+  let startYearMonth: string | null = null;
+
+  if (timescale !== Timescale.All) {
+    const startDate = startOfMonth(subMonths(now, timescale));
+    const boundaryDate = subMonths(startDate, -1);
+
+    startYearMonth = `${boundaryDate.getFullYear()}-${String(
+      boundaryDate.getMonth() + 1
     ).padStart(2, "0")}`;
   }
 
@@ -152,13 +152,18 @@ export function sumMonthlyBalances(
   accountSummaries.forEach((summary) => {
     summary.monthlyBalances.monthlyBalances.forEach((balance) => {
       if (
-        balance.yearMonth > startYearMonth &&
+        (startYearMonth === null || balance.yearMonth > startYearMonth) &&
         balance.yearMonth <= endYearMonth
       ) {
-        totalBalance += parseFloat(balance.monthlyBalance);
+        const amount = Number(balance.monthlyBalance);
+
+        if (Number.isFinite(amount)) {
+          totalBalance += amount;
+        }
       }
     });
   });
+
   return totalBalance.toFixed(2);
 }
 
